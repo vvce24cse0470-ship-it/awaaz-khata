@@ -271,11 +271,21 @@ Expand testing to additional regions and linguistic communities.
 
 ## 📦 Project Resources
 
-- **GitHub Repository:** https://github.com/vvce24cse0470-ship-it/awaaz-khata
+### Latest Pitch Deck
+- **Updated Pitch Deck (PDF):** [View Latest Pitch Deck](Awaaz_Khata_Updated_Pitch_Deck.pdf)
+
+### Original Pitch Deck
+- **Original Pitch Deck (Markdown):** [View Original Deck](PITCH_DECK.md)
+- **Original Pitch Deck (HTML):** [View HTML Presentation](pitch_deck.html)
+
+### Demonstration Resources
 - **YouTube Demo:** https://youtu.be/UHf8qdPvvzQ
-- **Pitch Deck PDF:** `pitch_deck.pdf`
-- **Pitch Deck Source:** `PITCH_DECK.md` and `pitch_deck.html`
-- **Demo Script:** `YOUTUBE_DEMO_SCRIPT.md`
+- **Final Demo Video:** `awaaz_khata_demo_final.mp4`
+- **Additional Demo Video:** `awaaz_khata_demo.mp4`
+- **Demo Script:** [YOUTUBE_DEMO_SCRIPT.md](YOUTUBE_DEMO_SCRIPT.md)
+
+### Source Code
+- **GitHub Repository:** https://github.com/vvce24cse0470-ship-it/awaaz-khata
 
 ---
 
