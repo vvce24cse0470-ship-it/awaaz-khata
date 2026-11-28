@@ -2,18 +2,13 @@ import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { 
   Store, 
-  Wallet, 
   TrendingUp, 
   Users, 
   FileText, 
-  Volume2, 
   Sparkles, 
-  Key, 
   RefreshCw, 
-  CheckCircle2, 
-  HelpCircle,
-  ExternalLink,
-  Search
+  Search,
+  Globe
 } from 'lucide-react';
 
 import MicController from './components/MicController';
@@ -22,8 +17,7 @@ import LedgerTable from './components/LedgerTable';
 import BillModal from './components/BillModal';
 import PitchDeckModal from './components/PitchDeckModal';
 
-import { INITIAL_CUSTOMERS, INITIAL_TRANSACTIONS } from './data/mockData';
-import { parseVoiceInput } from './services/voiceParser';
+import { INITIAL_CUSTOMERS, INITIAL_TRANSACTIONS, SUPPORTED_LANGUAGES } from './data/mockData';
 import { processVoiceWithAI } from './services/geminiService';
 import { speakConfirmation } from './services/speechSynthesis';
 
@@ -38,6 +32,7 @@ export default function App() {
     return saved ? JSON.parse(saved) : INITIAL_TRANSACTIONS;
   });
 
+  const [selectedLang, setSelectedLang] = useState('hi-IN');
   const [isProcessing, setIsProcessing] = useState(false);
   const [lastAction, setLastAction] = useState(null);
   const [selectedBillCustomer, setSelectedBillCustomer] = useState(null);
@@ -60,20 +55,16 @@ export default function App() {
   const todayTransactionsCount = transactions.length;
 
   /**
-   * Main voice handler
-   * 1. Takes speech transcript
-   * 2. Parses intent & variables (zero-key local engine or AI enhanced)
-   * 3. Updates state
-   * 4. Synthesizes voice audio response
+   * Main multilingual voice handler
    */
-  const handleVoiceCommand = async (transcript) => {
+  const handleVoiceCommand = async (transcript, langOverride = null) => {
+    const activeLang = langOverride || selectedLang;
     setIsProcessing(true);
     try {
-      // Process voice with zero-key NLP (or Gemini if key entered)
-      const parsed = await processVoiceWithAI(transcript, customers, customApiKey);
+      const parsed = await processVoiceWithAI(transcript, customers, customApiKey, activeLang);
 
       if (!parsed || !parsed.success) {
-        speakConfirmation("माफ़ कीजिए, आवाज़ समझ नहीं आई। कृपया दोबारा बोलें।");
+        speakConfirmation("माफ़ कीजिए, आवाज़ समझ नहीं आई। कृपया दोबारा बोलें।", activeLang);
         setLastAction("Voice not recognized. Please speak again.");
         setIsProcessing(false);
         return;
@@ -89,7 +80,6 @@ export default function App() {
       let updatedCustomers = [...customers];
 
       if (!targetCustomer) {
-        // Auto-create new customer
         targetCustomer = {
           id: `cust-${Date.now()}`,
           name: customerName,
@@ -100,7 +90,6 @@ export default function App() {
         };
         updatedCustomers.unshift(targetCustomer);
       } else {
-        // Update balance
         const balanceDelta = intent === 'credit' ? amount : -amount;
         targetCustomer.balance = Math.max(0, targetCustomer.balance + balanceDelta);
         targetCustomer.lastUpdated = "Just now";
@@ -135,13 +124,13 @@ export default function App() {
         });
       }
 
-      // Voice Audio Feedback
-      speakConfirmation(audioResponse);
+      // Spoken voice feedback in the selected Indian language
+      speakConfirmation(audioResponse, activeLang);
 
       setLastAction(
         intent === 'credit'
-          ? `₹${amount} udhar recorded for ${customerName}`
-          : `₹${amount} payment received from ${customerName}`
+          ? `₹${amount} recorded for ${customerName} (${activeLang.split('-')[0].toUpperCase()})`
+          : `₹${amount} payment received from ${customerName} (${activeLang.split('-')[0].toUpperCase()})`
       );
     } catch (err) {
       console.error(err);
@@ -155,7 +144,6 @@ export default function App() {
    * Settle an outstanding credit line
    */
   const handleSettleTransaction = (tx) => {
-    // Deduct from customer
     setCustomers((prev) =>
       prev.map((c) => {
         if (c.name.toLowerCase() === tx.customerName.toLowerCase()) {
@@ -169,12 +157,11 @@ export default function App() {
       })
     );
 
-    // Mark tx settled
     setTransactions((prev) =>
       prev.map((t) => (t.id === tx.id ? { ...t, settled: true } : t))
     );
 
-    speakConfirmation(`${tx.customerName} का ₹${tx.amount} भुगतान दर्ज कर दिया गया है।`);
+    speakConfirmation(`${tx.customerName} ₹${tx.amount} payment settled.`, selectedLang);
     
     confetti({
       particleCount: 40,
@@ -200,6 +187,8 @@ export default function App() {
     c.phone.includes(searchQuery)
   );
 
+  const activeLangName = SUPPORTED_LANGUAGES.find(l => l.code === selectedLang)?.native || "हिंदी";
+
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-stone-900 pb-16">
       {/* Top Navigation Bar */}
@@ -216,11 +205,11 @@ export default function App() {
                   आवाज़ खाता <span className="text-orange-600 font-semibold text-sm">Awaaz Khata</span>
                 </h1>
                 <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-orange-100 text-orange-800 px-2 py-0.5 rounded-md">
-                  Voice Prototype
+                  Pan-India Voice
                 </span>
               </div>
               <p className="text-[11px] text-stone-500">
-                Voice-First Kirana Ledger & Quick-Bill Engine for India
+                Works in 10 Indian Languages • Zero-Key Local Voice Ledger
               </p>
             </div>
           </div>
@@ -234,7 +223,7 @@ export default function App() {
               title="Click to configure optional Gemini API Key"
             >
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="hidden md:inline">Zero-Key Engine Active</span>
+              <span className="hidden md:inline">Zero-Key Pan-India Active</span>
               <span className="md:hidden">Zero-Key</span>
             </div>
 
@@ -285,21 +274,26 @@ export default function App() {
 
           <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs flex items-center justify-between">
             <div>
-              <p className="text-xs text-stone-500 font-medium">आज के लेनदेन (Today's Entries)</p>
-              <p className="text-2xl font-black text-emerald-600 mt-0.5">{todayTransactionsCount}</p>
+              <p className="text-xs text-stone-500 font-medium">चुनी हुई भाषा (Active Language)</p>
+              <p className="text-xl font-black text-orange-600 mt-0.5 flex items-center gap-1.5">
+                <Globe className="w-5 h-5 text-orange-500" />
+                {activeLangName}
+              </p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
               <Store className="w-5 h-5" />
             </div>
           </div>
         </div>
 
-        {/* The Central Voice Interaction Component */}
+        {/* Central Voice Interface */}
         <section aria-label="Voice Interface">
           <MicController
             onVoiceCommand={handleVoiceCommand}
             isProcessing={isProcessing}
             lastAction={lastAction}
+            selectedLang={selectedLang}
+            onLanguageChange={setSelectedLang}
           />
         </section>
 
@@ -320,8 +314,9 @@ export default function App() {
 
           <CustomerCards
             customers={filteredCustomers}
-            onSelectCustomer={(c) => speakConfirmation(`${c.name} का कुल बाकी हिसाब ₹${c.balance} है।`)}
+            onSelectCustomer={(c) => speakConfirmation(`${c.name} total balance ₹${c.balance}`, selectedLang)}
             onOpenBill={(c) => setSelectedBillCustomer(c)}
+            selectedLang={selectedLang}
           />
         </section>
 
@@ -347,21 +342,21 @@ export default function App() {
         <PitchDeckModal onClose={() => setShowPitchDeck(false)} />
       )}
 
-      {/* Optional API Key Modal (Satisfies strict hackathon requirement) */}
+      {/* Optional API Key Modal */}
       {showApiKeyModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-fade-in">
           <div className="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-stone-200">
             <h3 className="font-bold text-base text-stone-900 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-amber-500" />
-              AI Engine Configuration (Optional)
+              Pan-India Multilingual AI Configuration
             </h3>
             <p className="text-xs text-stone-500 mt-1 leading-relaxed">
-              As per hackathon rules, this app starts and works <strong>100% without secret keys</strong> using our built-in Indian retail tokenizer. You may optionally enter a Gemini API key below to test extended LLM reasoning.
+              Awaaz Khata works <strong>100% without secret keys across 10 Indian languages</strong> using our built-in Indian retail tokenizer. You may optionally enter a Gemini API key below for extended reasoning.
             </p>
 
             <div className="my-4">
               <label className="text-xs font-semibold text-stone-700 block mb-1">
-                Google Gemini API Key
+                Google Gemini API Key (Optional)
               </label>
               <input
                 type="password"
@@ -385,7 +380,7 @@ export default function App() {
               <button
                 onClick={() => {
                   setShowApiKeyModal(false);
-                  setLastAction(customApiKey ? "Gemini LLM Key configured." : "Zero-key mode active.");
+                  setLastAction(customApiKey ? "Gemini LLM Key configured." : "Zero-key pan-India mode active.");
                 }}
                 className="bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors shadow-sm"
               >

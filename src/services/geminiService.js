@@ -1,40 +1,35 @@
 /**
- * Optional Gemini LLM Enhancer
- * 
- * In strict compliance with hackathon rules:
- * - App starts and functions 100% WITHOUT an API key using the local zero-key parser.
- * - If a user optionally supplies a key in .env or the UI, this module provides enhanced LLM reasoning.
+ * Optional Gemini LLM Enhancer for Pan-India Languages
  */
 
 import { parseVoiceInput } from './voiceParser';
 
-export async function processVoiceWithAI(transcript, existingCustomers, apiKey = null) {
+export async function processVoiceWithAI(transcript, existingCustomers, apiKey = null, selectedLang = 'hi-IN') {
   const activeKey = apiKey || import.meta.env.VITE_GEMINI_API_KEY;
 
   if (!activeKey || activeKey === "your_gemini_api_key_here") {
-    // Graceful fallback to built-in zero-key local Indian NLP engine
-    const localResult = parseVoiceInput(transcript, existingCustomers);
+    const localResult = parseVoiceInput(transcript, existingCustomers, selectedLang);
     return {
       ...localResult,
-      engine: "Local Zero-Key NLP (No API Key Required)",
+      engine: "Local Zero-Key NLP (Pan-India)",
       isLLM: false
     };
   }
 
   try {
-    const prompt = `You are Awaaz Khata, an AI billing assistant for Indian Kirana store owners.
-Parse the following Indian voice command spoken in Hindi, Hinglish, or English:
+    const prompt = `You are Awaaz Khata, a voice assistant for Indian Kirana stores.
+Parse this voice command spoken in an Indian language (Language Code: ${selectedLang}):
 "${transcript}"
 
 Existing customers: ${existingCustomers.map(c => c.name).join(", ")}
 
-Respond ONLY with a valid JSON object matching this schema:
+Respond ONLY with a valid JSON matching this schema:
 {
   "intent": "credit" | "payment" | "inquiry",
   "customerName": "String",
   "amount": number,
-  "items": "String description of items or goods",
-  "audioResponse": "Spoken Hindi/Hinglish response to announce back to shopkeeper"
+  "items": "String description of goods",
+  "audioResponse": "Spoken confirmation in the same Indian language"
 }`;
 
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${activeKey}`, {
@@ -64,12 +59,11 @@ Respond ONLY with a valid JSON object matching this schema:
     };
   } catch (err) {
     console.warn("AI processing error, falling back to local NLP:", err);
-    const fallback = parseVoiceInput(transcript, existingCustomers);
+    const fallback = parseVoiceInput(transcript, existingCustomers, selectedLang);
     return {
       ...fallback,
-      engine: "Local Zero-Key NLP (AI Key Fallback)",
-      isLLM: false,
-      notice: "Gemini Key invalid or offline. Running via local zero-key parser."
+      engine: "Local Zero-Key NLP (Fallback)",
+      isLLM: false
     };
   }
 }

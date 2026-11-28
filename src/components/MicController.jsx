@@ -1,12 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, MicOff, Volume2, Sparkles, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Mic, Globe, Sparkles, CheckCircle2, ChevronDown } from 'lucide-react';
 import AudioVisualizer from './AudioVisualizer';
-import { VOICE_SAMPLE_PRESETS } from '../data/mockData';
+import { SUPPORTED_LANGUAGES, PAN_INDIA_SAMPLE_PRESETS } from '../data/mockData';
 
-export default function MicController({ onVoiceCommand, isProcessing, lastAction }) {
+export default function MicController({ 
+  onVoiceCommand, 
+  isProcessing, 
+  lastAction,
+  selectedLang,
+  onLanguageChange 
+}) {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
-  const [lang, setLang] = useState('hi-IN'); // Default Hindi/Hinglish
   const [micSupported, setMicSupported] = useState(true);
   const recognitionRef = useRef(null);
 
@@ -20,7 +25,7 @@ export default function MicController({ onVoiceCommand, isProcessing, lastAction
     const recognition = new SpeechRecognition();
     recognition.continuous = false;
     recognition.interimResults = true;
-    recognition.lang = lang;
+    recognition.lang = selectedLang;
 
     recognition.onstart = () => {
       setIsListening(true);
@@ -51,18 +56,17 @@ export default function MicController({ onVoiceCommand, isProcessing, lastAction
         recognitionRef.current.abort();
       }
     };
-  }, [lang]);
+  }, [selectedLang]);
 
-  // When speech recognition ends and we have a transcript, submit it
   useEffect(() => {
     if (!isListening && transcript.trim().length > 0) {
-      onVoiceCommand(transcript);
+      onVoiceCommand(transcript, selectedLang);
     }
   }, [isListening]);
 
   const toggleListening = () => {
     if (!micSupported) {
-      alert("Browser speech recognition is not supported on this browser. You can click any of the preset voice buttons below to test!");
+      alert("Browser speech recognition is not supported on this browser. Click any language preset below to test!");
       return;
     }
 
@@ -79,45 +83,42 @@ export default function MicController({ onVoiceCommand, isProcessing, lastAction
   };
 
   const handlePresetClick = (preset) => {
+    onLanguageChange(preset.langCode);
     setTranscript(preset.prompt);
-    onVoiceCommand(preset.prompt);
+    onVoiceCommand(preset.prompt, preset.langCode);
   };
+
+  const currentLangObj = SUPPORTED_LANGUAGES.find(l => l.code === selectedLang) || SUPPORTED_LANGUAGES[0];
 
   return (
     <div className="bg-white rounded-3xl p-6 shadow-sm border border-orange-100 flex flex-col items-center relative overflow-hidden">
-      {/* Background subtle radial glow */}
+      {/* Background radial glow */}
       <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-gradient-to-b from-orange-100/50 via-amber-50/20 to-transparent rounded-full blur-3xl pointer-events-none" />
 
-      {/* Language & Voice Selector */}
-      <div className="flex items-center justify-between w-full mb-4 z-10">
+      {/* Top Bar: Pan-India Language Selector */}
+      <div className="flex flex-col sm:flex-row items-center justify-between w-full gap-3 mb-4 z-10">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-            Voice-First Flow
+          <span className="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
+            <Globe className="w-3.5 h-3.5 text-orange-600" />
+            Pan-India Multilingual Engine (10 Indian Languages)
           </span>
         </div>
 
-        <div className="flex items-center gap-1 bg-stone-100 p-1 rounded-xl text-xs font-medium">
-          <button
-            onClick={() => setLang('hi-IN')}
-            className={`px-3 py-1 rounded-lg transition-all ${
-              lang === 'hi-IN' 
-                ? 'bg-white text-orange-600 shadow-sm font-semibold' 
-                : 'text-stone-600 hover:text-stone-900'
-            }`}
+        {/* Language Dropdown Selector */}
+        <div className="relative">
+          <select
+            value={selectedLang}
+            onChange={(e) => onLanguageChange(e.target.value)}
+            className="appearance-none bg-stone-100 hover:bg-stone-200 border border-stone-200 text-stone-800 text-xs font-semibold py-2 pl-3 pr-8 rounded-xl cursor-pointer transition-colors focus:outline-none focus:border-orange-500"
           >
-            हिंदी / Hinglish
-          </button>
-          <button
-            onClick={() => setLang('en-IN')}
-            className={`px-3 py-1 rounded-lg transition-all ${
-              lang === 'en-IN' 
-                ? 'bg-white text-orange-600 shadow-sm font-semibold' 
-                : 'text-stone-600 hover:text-stone-900'
-            }`}
-          >
-            English (IN)
-          </button>
+            {SUPPORTED_LANGUAGES.map((lang) => (
+              <option key={lang.code} value={lang.code}>
+                {lang.flag} {lang.name} ({lang.native})
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="w-3.5 h-3.5 text-stone-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
       </div>
 
@@ -145,11 +146,7 @@ export default function MicController({ onVoiceCommand, isProcessing, lastAction
               : 'bg-gradient-to-tr from-orange-600 to-amber-500 text-white hover:scale-105 hover:shadow-orange-500/25 active:scale-95'
           }`}
         >
-          {isListening ? (
-            <Mic className="w-10 h-10 animate-bounce" />
-          ) : (
-            <Mic className="w-10 h-10" />
-          )}
+          <Mic className="w-10 h-10" />
         </button>
       </div>
 
@@ -157,16 +154,16 @@ export default function MicController({ onVoiceCommand, isProcessing, lastAction
       <div className="text-center min-h-[48px] max-w-lg px-4 z-10">
         {isListening ? (
           <p className="text-stone-700 font-medium text-base animate-pulse">
-            {transcript || "Listening... बोलिए (उदा: 'रमेश ने 120 रुपये का आटा लिया')"}
+            {transcript || `Listening in ${currentLangObj.name} (${currentLangObj.native})... बोलिए`}
           </p>
         ) : isProcessing ? (
           <p className="text-orange-600 font-medium text-sm flex items-center justify-center gap-2">
             <span className="w-2 h-2 rounded-full bg-orange-600 animate-ping" />
-            आवाज़ से खाता अपडेट हो रहा है (Parsing voice transaction)...
+            Processing voice in {currentLangObj.name}...
           </p>
         ) : (
           <p className="text-stone-600 font-medium text-sm">
-            माइक्रोफ़ोन दबाकर बोलें या नीचे दिए गए सैम्पल पर क्लिक करें
+            माइक्रोफ़ोन दबाकर <strong>{currentLangObj.native}</strong> में बोलें या नीचे दिए गए सैम्पल पर क्लिक करें
           </p>
         )}
       </div>
@@ -179,28 +176,35 @@ export default function MicController({ onVoiceCommand, isProcessing, lastAction
         </div>
       )}
 
-      {/* Judge One-Click Test Presets */}
+      {/* Pan-India 1-Click Simulator Bar */}
       <div className="w-full mt-6 pt-5 border-t border-stone-100 z-10">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5">
+          <span className="text-xs font-bold text-stone-600 uppercase tracking-wider flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            One-Click Voice Simulator (Instant Test For Judges)
+            All India Voice Presets (Test In Any Indian Language)
           </span>
           <span className="text-[11px] text-stone-400">Zero keys needed</span>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {VOICE_SAMPLE_PRESETS.map((preset, idx) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+          {PAN_INDIA_SAMPLE_PRESETS.map((preset, idx) => (
             <button
               key={idx}
               onClick={() => handlePresetClick(preset)}
-              className="text-xs bg-stone-50 hover:bg-orange-50 hover:border-orange-200 border border-stone-200 text-stone-700 hover:text-orange-800 px-3 py-1.5 rounded-lg transition-all text-left flex items-center gap-1.5 group"
+              className={`text-xs p-2 rounded-xl border text-left transition-all group flex flex-col justify-between ${
+                selectedLang === preset.langCode
+                  ? 'bg-orange-50/80 border-orange-300 text-orange-950 font-semibold'
+                  : 'bg-stone-50 hover:bg-stone-100 border-stone-200 text-stone-700'
+              }`}
               title={preset.explanation}
             >
-              <span>{preset.label}</span>
-              <span className="text-[10px] text-stone-400 group-hover:text-orange-600">
-                "{preset.prompt.slice(0, 24)}..."
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold">{preset.label}</span>
+                <span className="text-[9px] text-stone-400">{preset.langName.split(' ')[0]}</span>
+              </div>
+              <p className="text-[10px] text-stone-500 italic mt-1 line-clamp-1 group-hover:text-stone-900">
+                "{preset.prompt}"
+              </p>
             </button>
           ))}
         </div>
