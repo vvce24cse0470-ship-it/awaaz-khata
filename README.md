@@ -13,26 +13,32 @@ Instead of manually entering every transaction, shopkeepers can use voice comman
 ### 1. 🔔 Digital Payment Soundbox
 - Audio confirmation when a payment is recorded.
 - Helps shopkeepers identify successful transactions through sound.
+- Provides an audible payment-recording experience.
 
 ### 2. 🌙 Evening Summary – शाम का हिसाब
 - Provides a daily business summary.
 - Helps shopkeepers review daily transactions and outstanding amounts.
+- Makes end-of-day bookkeeping easier.
 
 ### 3. 👥 Customer Name Disambiguation
 - Handles situations where multiple customers have similar names.
 - Helps identify the correct customer before recording a transaction.
+- Reduces the possibility of incorrect customer entries.
 
 ### 4. 📴 Offline PWA Support
 - Progressive Web App experience.
 - Supports access to available application features when offline, subject to browser storage and synchronization capabilities.
+- Designed to improve accessibility even with limited internet connectivity.
 
 ### 5. 🌾 Mandi Rates
 - Provides a mandi-rate information interface.
 - Helps shopkeepers check agricultural market price information.
+- Makes market information more accessible.
 
 ### 6. 🎙️ Hey Khata – Voice Wake Word
 - Voice assistant activation interface.
 - Makes voice-based interaction more convenient.
+- Supports a hands-free interaction experience where supported.
 
 ---
 
@@ -40,7 +46,7 @@ Instead of manually entering every transaction, shopkeepers can use voice comman
 
 Awaaz Khata is designed for India's diverse linguistic communities.
 
-| Language | Code |
+| Language | Language Code |
 |---|---|
 | Hindi | hi-IN |
 | Tamil | ta-IN |
@@ -54,11 +60,13 @@ Awaaz Khata is designed for India's diverse linguistic communities.
 | Indian English | en-IN |
 
 ### Multilingual Capabilities
+
 - Speech recognition.
 - Voice-based transaction entry.
 - Native-language voice feedback.
 - Localized billing messages.
 - WhatsApp billing in the selected language.
+- Language switching for a more accessible user experience.
 
 The demonstration video showcases Tamil, Telugu and Bengali language switching.
 
@@ -75,30 +83,37 @@ This creates challenges such as:
 - Language barriers in digital applications.
 - Errors in recording transactions.
 - Limited access to convenient digital tools.
+- Difficulty maintaining daily business records.
 
-Awaaz Khata aims to make digital bookkeeping more accessible through natural voice interaction.
+Awaaz Khata aims to make digital bookkeeping more accessible through natural voice interaction and multilingual support.
 
 ---
 
 ## 🎬 Project Demonstration
 
-**Updated Demo Video:** `awaaz_khata_demo_final.mp4`
+### Watch the Awaaz Khata Demo
+
+[▶ Watch Awaaz Khata – Full Product Demonstration on YouTube](https://youtu.be/UHf8qdPvvzQ)
+
+**YouTube Demo Link:** https://youtu.be/UHf8qdPvvzQ
 
 The demonstration covers:
 
 1. Project introduction and problem statement.
 2. Main application interface.
-3. Digital payment Soundbox.
+3. Digital Payment Soundbox.
 4. Hey Khata voice activation.
-5. Mandi rates.
-6. Evening business summary.
+5. Mandi rates interface.
+6. Evening business summary – शाम का हिसाब.
 7. Customer name disambiguation.
 8. Tamil, Telugu and Bengali demonstrations.
 9. Offline PWA support.
 10. Multilingual WhatsApp billing.
 11. Closing overview of all six features.
 
-**Video duration:** Approximately 2 minutes 58 seconds.
+**Final Video:** `awaaz_khata_demo_final.mp4`
+
+**Target Duration:** Under 3 minutes.
 
 ---
 
@@ -106,7 +121,8 @@ The demonstration covers:
 
 The project uses a web-based application architecture.
 
-### Development tools
+### Development Tools
+
 - JavaScript
 - Node.js
 - npm
@@ -115,11 +131,13 @@ The project uses a web-based application architecture.
 - Docker
 - Docker Compose
 
-### Browser capabilities
+### Browser Capabilities
+
 - Microphone access for voice input.
 - Browser speech recognition where supported.
 - Speech synthesis for voice feedback.
 - Progressive Web App capabilities.
+- Browser-based application interaction.
 
 Some browser features depend on browser compatibility and microphone permissions.
 
@@ -129,17 +147,23 @@ Some browser features depend on browser compatibility and microphone permissions
 
 ### Prerequisites
 
-Install:
+Install the following:
+
 - Node.js and npm.
 - Git.
 - Docker Desktop (for Docker-based execution).
 
-### Option 1: Run locally
+### Option 1: Run Locally
 
 Clone the repository:
 
 ```bash
 git clone https://github.com/vvce24cse0470-ship-it/awaaz-khata.git
+```
+
+Navigate to the project folder:
+
+```bash
 cd awaaz-khata
 ```
 
@@ -157,21 +181,27 @@ npm run dev
 
 Open the local URL displayed in the terminal.
 
-### Option 2: Run using Docker
+### Option 2: Run Using Docker
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/vvce24cse0470-ship-it/awaaz-khata.git
+```
+
+Navigate to the project folder:
+
+```bash
 cd awaaz-khata
+```
+
+Build and start the application:
+
+```bash
 docker-compose up --build
 ```
 
-Open:
-
-```text
-http://localhost:3000
-```
-
-Check the Docker configuration for the actual published port.
+Open the application using the localhost port configured in Docker Compose.
 
 The basic demonstration path is intended to work without external secret API keys. Verify the clean-start instructions before submission.
 
@@ -196,26 +226,33 @@ The basic demonstration path is intended to work without external secret API key
 
 ## 🎯 Target Users
 
+Awaaz Khata is designed for:
+
 - Small kirana shop owners.
 - Independent grocery retailers.
 - Local merchants.
 - Shopkeepers who prefer voice-based interaction.
 - Retailers who need simple digital bookkeeping.
+- Small businesses operating in regional-language environments.
 
 ---
 
 ## 📈 Launch Plan
 
 ### Phase 1 – Prototype Validation
+
 Demonstrate the application and validate the core voice-ledger workflow.
 
 ### Phase 2 – Local Pilot
+
 Test with a small group of kirana shop owners and collect usability feedback.
 
 ### Phase 3 – Improvements
-Improve language recognition, offline reliability, transaction accuracy and user experience.
+
+Improve language recognition, offline reliability, transaction accuracy and overall user experience.
 
 ### Phase 4 – Wider Rollout
+
 Expand testing to additional regions and linguistic communities.
 
 ---
@@ -228,18 +265,17 @@ Expand testing to additional regions and linguistic communities.
 - Advanced sales and inventory analytics.
 - Improved payment integration.
 - Additional merchant productivity tools.
+- Enhanced multilingual customer communication.
 
 ---
 
 ## 📦 Project Resources
 
 - **GitHub Repository:** https://github.com/vvce24cse0470-ship-it/awaaz-khata
-- **Updated Demo Video:** `awaaz_khata_demo_final.mp4`
-- **Pitch Deck:** `pitch_deck.pdf`
+- **YouTube Demo:** https://youtu.be/UHf8qdPvvzQ
+- **Pitch Deck PDF:** `pitch_deck.pdf`
 - **Pitch Deck Source:** `PITCH_DECK.md` and `pitch_deck.html`
 - **Demo Script:** `YOUTUBE_DEMO_SCRIPT.md`
-
-**YouTube Demo:** Add the final Public or Unlisted YouTube URL here after uploading.
 
 ---
 
@@ -249,6 +285,10 @@ This project is released under the MIT License.
 
 ---
 
-### Built with the vision of making digital bookkeeping accessible to every kirana shop in India.
+## 🙌 Project Vision
 
-**Awaaz Khata – बोलकर लिखो, आसानी से हिसाब रखो!**
+Our vision is to make digital bookkeeping accessible, simple and convenient for every kirana shop owner in India.
+
+We believe that technology should adapt to people, their languages and their everyday working habits.
+
+### Awaaz Khata – बोलकर लिखो, आसानी से हिसाब रखो! 🎙️
